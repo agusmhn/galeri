@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff9f3">
+<title>My Personal Gallery</title>
+<style>
+:root{
+ --bg:#fff9f3;--surface:#fffefd;--line:#eee5dc;--ink:#514c4a;--muted:#aaa09a;
+ --coral:#f28c7d;--coral2:#ffb0a1;--peach:#ffe7dd;--lav:#eee7fb;--blue:#e4f1fa;
+ --mint:#e4f4ed;--shadow:0 16px 45px rgba(115,85,67,.10);--radius:19px;
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+body{background:radial-gradient(circle at 7% 22%,#ffe9dd 0 5px,transparent 6px),radial-gradient(circle at 96% 14%,#e8ddff 0 8px,transparent 9px),var(--bg);padding:18px}
+button,input{font:inherit}button{cursor:pointer}
+.app{max-width:1510px;min-height:calc(100vh - 36px);margin:auto;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.topbar{height:76px;display:flex;align-items:center;gap:22px;padding:0 28px;border-bottom:1px solid #f1ebe6;background:rgba(255,255,255,.72)}
+.brandmark{width:29px;height:29px;border-radius:50%;background:linear-gradient(135deg,#f59a87,#f47f73);box-shadow:0 4px 12px #f5b0a3;flex:none}
+.brand{font-weight:800;letter-spacing:.08em;font-size:13px;white-space:nowrap}
+.topnav{display:flex;align-items:center;gap:8px;margin:auto}
+.topnav button{border:0;background:transparent;color:#b6aaa3;padding:11px 17px;border-radius:30px;font-size:12px}
+.topnav button.active{background:linear-gradient(100deg,#f58d7d,#ffb19c);color:white;box-shadow:0 5px 13px #f8c8bd}
+.top-actions{display:flex;gap:9px}
+.iconbtn{width:36px;height:36px;border:1px solid #f0e9e4;background:#fff;border-radius:12px;color:#a99c95;display:grid;place-items:center}
+.avatar{background:linear-gradient(135deg,#f6c2b5,#b9d7f1);border-radius:50%;width:25px;height:25px}
+.workspace{display:grid;grid-template-columns:66px minmax(330px,1.18fr) minmax(245px,.82fr) minmax(260px,.95fr);gap:14px;padding:17px;flex:1;min-height:0}
+.rail{display:flex;align-items:center;flex-direction:column;gap:13px;padding:4px 0;border-right:1px solid #f2ece7}
+.rail button{border:0;background:transparent;color:#817a76;width:39px;height:39px;border-radius:13px;font-size:18px}
+.rail button.active{background:#fff0eb;color:#ef8b7c;box-shadow:inset 0 0 0 1px #ffe0d7}
+.rail .spacer{flex:1}
+.panel{min-width:0}
+.gallery-panel{padding:0 2px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 13px}
+.panel-head h1{font-size:18px;margin:0;font-weight:750;letter-spacing:-.03em}
+.sub{font-size:11px;color:#b0a49e;margin-top:4px}
+.pill{border:1px solid #f0e7e1;background:#fff;border-radius:20px;padding:7px 10px;font-size:10px;color:#9e928c}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+.photo-card{background:#fff;border:1px solid #eee7e1;border-radius:13px;padding:5px;box-shadow:0 3px 10px rgba(95,75,65,.035);min-width:0;transition:.2s}
+.photo-card:hover{transform:translateY(-3px);box-shadow:0 9px 20px rgba(95,75,65,.10)}
+.photo-card.selected{outline:2px solid #f39a8b;outline-offset:1px}
+.photo-thumb{position:relative;border-radius:9px;overflow:hidden;background:#f5eee9;aspect-ratio: .82}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;top:7px;left:7px;width:25px;height:25px;border-radius:8px;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:12px}
+.photo-meta{padding:7px 3px 3px}
+.photo-title{font-size:10px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta-line{height:5px;width:65%;background:#f3efec;border-radius:10px;margin-top:6px}
+.dots{display:flex;gap:3px;margin-top:7px}.dots i{width:6px;height:6px;border-radius:50%;background:#f1b0a2}.dots i:nth-child(2){background:#c8b8e9}.dots i:nth-child(3){background:#b6d7ce}.dots i:nth-child(4){background:#b8d5e9}
+.control-panel{display:flex;flex-direction:column;gap:10px}
+.dropzone{min-height:112px;border:1.5px dashed #f2cfc3;border-radius:15px;background:linear-gradient(135deg,#fff9f5,#fffefd);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px;transition:.2s}
+.dropzone.drag{background:#fff0eb;border-color:#f18d7e}
+.upload-icon{font-size:27px;color:#ed8b7c;line-height:1}
+.dropzone strong{font-size:11px;margin-top:7px}.dropzone small{font-size:9px;color:#b5a9a2;margin-top:4px}
+.upload-btn{margin-top:8px;background:#fff;border:1px solid #f2e6df;border-radius:20px;padding:6px 13px;color:#d77f72;font-size:10px}
+.control-box{background:#fff;border:1px solid #f0e9e4;border-radius:14px;padding:10px}
+.tool-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tool{border:0;border-radius:10px;background:#fff2ed;padding:8px 2px;color:#ed8b7b;font-size:16px}
+.tool:nth-child(2){background:#eef8f2;color:#7cb99c}.tool:nth-child(3){background:#edf5fb;color:#77add4}.tool:nth-child(4){background:#f4effb;color:#a58bce}
+.tool-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;text-align:center;color:#b7aca6;font-size:8px}
+.range-row{display:flex;align-items:center;gap:9px;margin:7px 0;color:#b2a7a1;font-size:13px}
+.range-row input{width:100%;accent-color:#f29384;height:4px}
+.range-row.green input{accent-color:#83c9aa}.range-row.blue input{accent-color:#83bfe5}
+.palette{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.swatch{width:17px;height:17px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #eee4de}
+.swatch.active{box-shadow:0 0 0 2px #e88b7d}
+.preview-panel{display:flex;flex-direction:column;gap:10px}
+.preview-frame{background:#f8f1eb;border:1px solid #eee4dc;border-radius:16px;overflow:hidden;position:relative;min-height:250px;flex:1;display:grid;place-items:center}
+.preview-frame img{width:100%;height:100%;max-height:430px;object-fit:contain;display:block}
+.preview-empty{color:#b7aaa2;text-align:center;font-size:11px;padding:25px}
+.preview-empty span{display:block;font-size:34px;margin-bottom:9px}
+.preview-tag{position:absolute;top:12px;left:12px;background:#fff;border-radius:20px;padding:6px 10px;font-size:9px;color:#d77f72}
+.thumb-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mini{border:1px solid #eee3dc;border-radius:9px;overflow:hidden;padding:2px;background:#fff;aspect-ratio:1.25}
+.mini img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.mini.active{border:2px solid #f18f80}
+.action-row{display:flex;gap:8px}
+.primary{flex:1;border:0;border-radius:12px;background:linear-gradient(100deg,#f28d7e,#ffb3a0);color:white;padding:12px;font-size:11px;font-weight:700;box-shadow:0 6px 14px #f5d0c7}
+.secondary{border:1px solid #f0e6df;background:#fff;border-radius:12px;padding:0 13px;color:#d78b7d}
+.status{font-size:9px;color:#b5aaa3;text-align:center;padding:3px}
+input[type=file]{display:none}
+@media(max-width:1100px){.workspace{grid-template-columns:54px minmax(290px,1.2fr) minmax(220px,.9fr)}.preview-panel{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.preview-frame{min-height:230px}.thumb-strip,.action-row{grid-column:2}.preview-frame{grid-row:1/3}}
+@media(max-width:760px){body{padding:0;background:var(--bg)}.app{min-height:100vh;border-radius:0;border:0}.topbar{height:62px;padding:0 15px;gap:10px}.brand{font-size:11px}.topnav{display:none}.top-actions{margin-left:auto}.workspace{display:flex;flex-direction:column;padding:13px;gap:14px}.rail{order:5;position:sticky;bottom:0;z-index:5;flex-direction:row;justify-content:space-around;border:1px solid #f0e7e1;border-radius:17px;background:rgba(255,255,255,.96);padding:5px;box-shadow:0 5px 20px #c9b8aa33}.rail .spacer{display:none}.rail button{width:42px;height:40px}.gallery-panel{order:1}.control-panel{order:2}.preview-panel{order:3;display:flex}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.photo-thumb{aspect-ratio:.88}.preview-frame{min-height:260px}.preview-frame img{max-height:360px}.panel-head h1{font-size:17px}.dropzone{min-height:105px}}
+@media(max-width:390px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{padding:10px}.topbar{padding:0 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="topbar">
+  <div class="brandmark"></div><div class="brand">MY PERSONAL GALLERY</div>
+  <nav class="topnav"><button class="active">✦ Gallery</button><button>Discover</button><button>Albums</button><button>Favorites</button><button>About</button></nav>
+  <div class="top-actions"><button class="iconbtn" id="themeBtn" title="Ganti tema">✦</button><button class="iconbtn" title="Pengaturan">⚡</button><button class="iconbtn" title="Profil"><span class="avatar"></span></button></div>
+ </header>
+ <main class="workspace">
+  <aside class="rail" aria-label="Navigasi">
+   <button class="active" title="Beranda">⌂</button><button title="Koleksi">▦</button><button title="Foto">▧</button><button title="Efek">✧</button><button title="Profil">♙</button><div class="spacer"></div><button title="Bantuan">?</button>
+  </aside>
+  <section class="panel gallery-panel">
+   <div class="panel-head"><div><h1>My Gallery</h1><div class="sub">A little collection of beautiful moments</div></div><button class="pill" id="sortBtn">Recently added⌄</button></div>
+   <div class="photo-grid" id="photoGrid">
+    <article class="photo-card selected" data-title="Golden Bloom"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=500&auto=format&fit=crop&q=80" alt="Botol parfum dan bunga"><span class="tag">▢</span></div><div class="photo-meta"><div class="photo-title">Golden Bloom</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+    <article class="photo-card" data-title="Soft Portrait"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80" alt="Portrait"><span class="tag">♙</span></div><div class="photo-meta"><div class="photo-title">Soft Portrait</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+    <article class="photo-card" data-title="Calm Living"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=500&auto=format&fit=crop&q=80" alt="Interior"><span class="tag">⌂</span></div><div class="photo-meta"><div class="photo-title">Calm Living</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+    <article class="photo-card" data-title="Sunday Brunch"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&auto=format&fit=crop&q=80" alt="Kue"><span class="tag">◇</span></div><div class="photo-meta"><div class="photo-title">Sunday Brunch</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+    <article class="photo-card" data-title="Dream Journey"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&auto=format&fit=crop&q=80" alt="Pemandangan"><span class="tag">♧</span></div><div class="photo-meta"><div class="photo-title">Dream Journey</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+    <article class="photo-card" data-title="Pastel Nature"><div class="photo-thumb"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=500&auto=format&fit=crop&q=80" alt="Bunga"><span class="tag">✧</span></div><div class="photo-meta"><div class="photo-title">Pastel Nature</div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div></article>
+   </div>
+  </section>
+  <section class="panel control-panel">
+   <div class="dropzone" id="dropzone"><div class="upload-icon">☁</div><strong>Drop your photos here</strong><small>JPG, PNG, WEBP · pilih foto dari perangkat</small><button class="upload-btn" id="chooseBtn">＋ Choose photos</button><input id="fileInput" type="file" accept="image/*" multiple></div>
+   <div class="control-box"><div class="tool-row"><button class="tool" title="Enhance">✦</button><button class="tool" title="3D">⬡</button><button class="tool" title="Light">☼</button><button class="tool" title="Color">◉</button></div><div class="tool-labels"><span>Enhance</span><span>Depth</span><span>Light</span><span>Color</span></div></div>
+   <div class="control-box"><div class="range-row"><span>▧</span><input aria-label="Kecerahan" type="range" min="50" max="150" value="100" id="brightness"></div></div>
+   <div class="control-box"><div class="range-row green"><span>◈</span><input aria-label="Saturasi" type="range" min="0" max="200" value="100" id="saturation"></div></div>
+   <div class="control-box"><div class="range-row blue"><span>▣</span><input aria-label="Kontras" type="range" min="50" max="150" value="100" id="contrast"></div></div>
+   <div class="control-box"><div style="font-size:10px;color:#a99e98;margin-bottom:9px">Color mood</div><div class="palette"><button class="swatch active" style="background:#f4a08f" data-color="coral" aria-label="Coral"></button><button class="swatch" style="background:#f5c8b7" data-color="peach" aria-label="Peach"></button><button class="swatch" style="background:#f1d8c4" data-color="sand" aria-label="Sand"></button><button class="swatch" style="background:#c5d9cf" data-color="mint" aria-label="Mint"></button><button class="swatch" style="background:#c2dced" data-color="blue" aria-label="Blue"></button><button class="swatch" style="background:#d7c8ed" data-color="lavender" aria-label="Lavender"></button></div></div>
+   <div class="status" id="status">Pilih foto untuk melihat preview · UI tahap awal</div>
+  </section>
+  <section class="panel preview-panel">
+   <div class="preview-frame" id="previewFrame"><span class="preview-tag">✦ Selected photo</span><img id="previewImage" src="https://images.unsplash.com/photo-1594035910387-fea47794261f?w=900&auto=format&fit=crop&q=85" alt="Preview foto"><div class="preview-empty" id="emptyPreview" hidden><span>▧</span>Pilih foto untuk melihat preview</div></div>
+   <div class="thumb-strip" id="thumbStrip"></div>
+   <div class="action-row"><button class="primary" id="favoriteBtn">✦　Add to favorites</button><button class="secondary" id="downloadBtn" title="Unduh foto">↧</button><button class="secondary" id="shareBtn" title="Bagikan">↗</button></div>
+  </section>
+ </main>
+</div>
+<script>
+const grid=document.getElementById('photoGrid'), preview=document.getElementById('previewImage'), statusEl=document.getElementById('status');
+let selectedCard=grid.querySelector('.photo-card'), uploadedUrls=[];
+function selectCard(card){
+ if(!card)return; selectedCard=card; grid.querySelectorAll('.photo-card').forEach(c=>c.classList.toggle('selected',c===card));
+ const img=card.querySelector('img'); preview.src=img.src; preview.alt=img.alt; preview.hidden=false;
+ document.querySelector('.preview-tag').textContent='✦ '+(card.dataset.title||'Selected photo');
+ statusEl.textContent='Preview: '+(card.dataset.title||'Foto terpilih');
+ document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('active',m.dataset.src===img.src));
+}
+grid.addEventListener('click',e=>{const card=e.target.closest('.photo-card');if(card)selectCard(card)});
+function addFiles(files){
+ [...files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
+  const url=URL.createObjectURL(file);uploadedUrls.push(url);
+  const card=document.createElement('article');card.className='photo-card';card.dataset.title=file.name.replace(/\.[^.]+$/,'');
+  card.innerHTML=`<div class="photo-thumb"><img alt=""><span class="tag">✧</span></div><div class="photo-meta"><div class="photo-title"></div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div>`;
+  card.querySelector('img').src=url;card.querySelector('.photo-title').textContent=card.dataset.title;
+  grid.prepend(card);selectCard(card);
+ });
+ if(files.length)statusEl.textContent=`${files.length} foto dimuat untuk pratinjau lokal. Penyimpanan cloud dihubungkan pada tahap backend.`;
+}
+const fileInput=document.getElementById('fileInput');
+document.getElementById('chooseBtn').onclick=()=>fileInput.click();
+fileInput.onchange=e=>addFiles(e.target.files);
+const drop=document.getElementById('dropzone');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
+drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+['brightness','saturation','contrast'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{
+ preview.style.filter=`brightness(${brightness.value}%) saturate(${saturation.value}%) contrast(${contrast.value}%)`;
+}));
+document.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>{
+ document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));s.classList.add('active');
+ document.documentElement.style.setProperty('--coral',getComputedStyle(s).backgroundColor);
+});
+document.getElementById('themeBtn').onclick=()=>{
+ const dark=document.body.dataset.theme!=='dark';document.body.dataset.theme=dark?'dark':'light';
+ if(dark){document.documentElement.style.setProperty('--bg','#272532');document.documentElement.style.setProperty('--surface','#34313e');document.documentElement.style.setProperty('--ink','#f5eee9');document.querySelector('.app').style.background='#34313e';document.querySelectorAll('.panel').forEach(p=>p.style.color='#f5eee9');statusEl.textContent='Tema gelap aktif';}
+ else{document.documentElement.style.setProperty('--bg','#fff9f3');document.documentElement.style.setProperty('--ink','#514c4a');document.querySelector('.app').style.background='rgba(255,255,255,.78)';document.querySelectorAll('.panel').forEach(p=>p.style.color='');statusEl.textContent='Tema terang aktif';}
+};
+document.getElementById('favoriteBtn').onclick=()=>{if(selectedCard){selectedCard.dataset.favorite='true';document.getElementById('favoriteBtn').textContent='♥　Added to favorites';statusEl.textContent='Ditandai favorit pada sesi ini.'}};
+document.getElementById('downloadBtn').onclick=()=>{if(!preview.src)return;const a=document.createElement('a');a.href=preview.src;a.download='gallery-photo';a.click()};
+document.getElementById('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(preview.src);statusEl.textContent='Alamat preview disalin.'}catch{statusEl.textContent='Fitur berbagi akan dihubungkan setelah backend siap.'}};
+document.getElementById('sortBtn').onclick=()=>{statusEl.textContent='Pengurutan album akan diaktifkan setelah database terhubung.'};
+function renderThumbs(){
+ const strip=document.getElementById('thumbStrip');strip.innerHTML='';
+ grid.querySelectorAll('.photo-card img').forEach((img,i)=>{const b=document.createElement('button');b.className='mini'+(i===0?' active':'');b.dataset.src=img.src;b.innerHTML='<img alt="Thumbnail">';b.querySelector('img').src=img.src;b.onclick=()=>selectCard(img.closest('.photo-card'));strip.appendChild(b)});
+}
+renderThumbs();new MutationObserver(renderThumbs).observe(grid,{childList:true});
+selectCard(selectedCard);
+</script>
+</body>
+</html>
