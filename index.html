@@ -81,18 +81,36 @@ input[type=file]{display:none}
 @media(max-width:1100px){.workspace{grid-template-columns:54px minmax(290px,1.2fr) minmax(220px,.9fr)}.preview-panel{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;align-items:stretch}.preview-frame{min-height:230px}.thumb-strip,.action-row{grid-column:2}.preview-frame{grid-row:1/3}}
 @media(max-width:760px){body{padding:0;background:var(--bg)}.app{min-height:100vh;border-radius:0;border:0}.topbar{height:62px;padding:0 15px;gap:10px}.brand{font-size:11px}.topnav{display:none}.top-actions{margin-left:auto}.workspace{display:flex;flex-direction:column;padding:13px;gap:14px}.rail{order:5;position:sticky;bottom:0;z-index:5;flex-direction:row;justify-content:space-around;border:1px solid #f0e7e1;border-radius:17px;background:rgba(255,255,255,.96);padding:5px;box-shadow:0 5px 20px #c9b8aa33}.rail .spacer{display:none}.rail button{width:42px;height:40px}.gallery-panel{order:1}.control-panel{order:2}.preview-panel{order:3;display:flex}.photo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.photo-thumb{aspect-ratio:.88}.preview-frame{min-height:260px}.preview-frame img{max-height:360px}.panel-head h1{font-size:17px}.dropzone{min-height:105px}}
 @media(max-width:390px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace{padding:10px}.topbar{padding:0 12px}}
+
+/* SPA navigation and dialogs */
+.view-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.view-search{min-width:130px;flex:1;border:1px solid #eee3dc;border-radius:22px;padding:9px 12px;background:#fff;color:#665d58;font-size:11px;outline:none}
+.view-action{border:1px solid #f0e5de;background:#fff;border-radius:20px;padding:8px 12px;color:#b8796e;font-size:10px}
+.view-empty{grid-column:1/-1;border:1px dashed #edddd4;border-radius:16px;padding:28px 15px;text-align:center;color:#aa9d96;background:#fffaf7;font-size:12px}
+.view-empty b{display:block;color:#786d67;font-size:14px;margin-bottom:6px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(49,38,35,.35);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal-backdrop.open{display:flex}
+.modal-card{width:min(420px,100%);background:#fffdfa;border:1px solid #fff;border-radius:22px;padding:22px;box-shadow:0 25px 80px #49352d30}
+.modal-card h2{margin:0 0 6px;font-size:19px}.modal-card p{margin:0 0 16px;color:#a99d96;font-size:11px;line-height:1.6}
+.modal-card label{display:block;font-size:11px;color:#8f8179;margin:12px 0 5px}
+.modal-card input,.modal-card select,.modal-card textarea{width:100%;border:1px solid #eee2db;border-radius:11px;padding:11px;background:#fff;font:inherit;font-size:12px;color:#514c4a;outline:none}
+.modal-actions{display:flex;gap:8px;margin-top:17px}.modal-actions button{flex:1;border:0;border-radius:12px;padding:11px;font-size:11px}
+.modal-primary{background:linear-gradient(100deg,#f28d7e,#ffb3a0);color:white;font-weight:700}.modal-cancel{background:#f7f1ed;color:#85766e}
+.nav-active{background:#fff0eb!important;color:#ef8b7c!important;box-shadow:inset 0 0 0 1px #ffe0d7}
+@media(max-width:760px){.view-toolbar{position:relative}.modal-card{padding:18px}}
+
 </style>
 </head>
 <body>
 <div class="app">
  <header class="topbar">
   <div class="brandmark"></div><div class="brand">MY PERSONAL GALLERY</div>
-  <nav class="topnav"><button class="active">✦ Gallery</button><button>Discover</button><button>Albums</button><button>Favorites</button><button>About</button></nav>
-  <div class="top-actions"><button class="iconbtn" id="themeBtn" title="Ganti tema">✦</button><button class="iconbtn" title="Pengaturan">⚡</button><button class="iconbtn" title="Profil"><span class="avatar"></span></button></div>
+  <nav class="topnav"><button class="active" data-view="gallery">✦ Gallery</button><button data-view="discover">Discover</button><button data-view="albums">Albums</button><button data-view="favorites">Favorites</button><button data-view="private">Private</button><button data-view="about">About</button></nav>
+  <div class="top-actions"><button class="iconbtn" id="themeBtn" title="Ganti tema">✦</button><button class="iconbtn" id="settingsBtn" title="Pengaturan API">⚙</button><button class="iconbtn" id="profileBtn" title="Login pemilik"><span class="avatar"></span></button></div>
  </header>
  <main class="workspace">
   <aside class="rail" aria-label="Navigasi">
-   <button class="active" title="Beranda">⌂</button><button title="Koleksi">▦</button><button title="Foto">▧</button><button title="Efek">✧</button><button title="Profil">♙</button><div class="spacer"></div><button title="Bantuan">?</button>
+   <button class="active" data-view="home" title="Beranda">⌂</button><button data-view="albums" title="Album">▦</button><button data-view="gallery" title="Foto">▧</button><button data-view="effects" title="Efek">✧</button><button data-view="profile" title="Profil">♙</button><div class="spacer"></div><button data-view="help" title="Bantuan">?</button>
   </aside>
   <section class="panel gallery-panel">
    <div class="panel-head"><div><h1>My Gallery</h1><div class="sub">A little collection of beautiful moments</div></div><button class="pill" id="sortBtn">Recently added⌄</button></div>
@@ -121,56 +139,120 @@ input[type=file]{display:none}
   </section>
  </main>
 </div>
+
+<div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-label="Login pemilik"><div class="modal-card">
+ <h2>Private Gallery 🔐</h2><p>Masuk sebagai pemilik untuk membuka koleksi pribadi dan mengelola foto.</p>
+ <label>Email pemilik</label><input id="loginEmail" type="email" autocomplete="username" placeholder="email@example.com">
+ <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password pemilik">
+ <div class="modal-actions"><button class="modal-cancel" data-close="loginModal">Batal</button><button class="modal-primary" id="loginSubmit">Masuk</button></div>
+ </div></div>
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Pengaturan koneksi"><div class="modal-card">
+ <h2>Pengaturan koneksi</h2><p>Masukkan alamat Cloudflare Worker setelah Worker selesai dipasang. URL ini disimpan di browser ini saja.</p>
+ <label>Cloudflare Worker URL</label><input id="workerUrlInput" type="url" placeholder="https://nama-worker.nama-akun.workers.dev">
+ <div class="modal-actions"><button class="modal-cancel" data-close="settingsModal">Batal</button><button class="modal-primary" id="saveWorkerUrl">Simpan & tes koneksi</button></div>
+ </div></div>
+<div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-label="Upload foto"><div class="modal-card">
+ <h2>Tambah foto</h2><p>Foto akan dikirim ke Google Drive melalui Worker. Maksimal 5 MB per foto pada backend tahap ini.</p>
+ <label>Judul foto</label><input id="uploadTitle" type="text" placeholder="Nama foto">
+ <label>Deskripsi</label><textarea id="uploadDescription" rows="2" placeholder="Ceritakan kenangan ini (opsional)"></textarea>
+ <label>Akses foto</label><select id="uploadVisibility"><option value="PUBLIC">Public — dapat dilihat pengunjung</option><option value="PRIVATE">Private — hanya pemilik</option></select>
+ <div class="modal-actions"><button class="modal-cancel" data-close="uploadModal">Batal</button><button class="modal-primary" id="uploadSubmit">Upload ke Drive</button></div>
+ </div></div>
+
 <script>
-const grid=document.getElementById('photoGrid'), preview=document.getElementById('previewImage'), statusEl=document.getElementById('status');
-let selectedCard=grid.querySelector('.photo-card'), uploadedUrls=[];
-function selectCard(card){
- if(!card)return; selectedCard=card; grid.querySelectorAll('.photo-card').forEach(c=>c.classList.toggle('selected',c===card));
- const img=card.querySelector('img'); preview.src=img.src; preview.alt=img.alt; preview.hidden=false;
- document.querySelector('.preview-tag').textContent='✦ '+(card.dataset.title||'Selected photo');
- statusEl.textContent='Preview: '+(card.dataset.title||'Foto terpilih');
- document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('active',m.dataset.src===img.src));
+const grid=document.getElementById('photoGrid');
+const preview=document.getElementById('previewImage');
+const statusEl=document.getElementById('status');
+const API_KEY='gallery_worker_url_v1';
+let selectedCard=grid.querySelector('.photo-card');
+let uploadedUrls=[];
+let currentView='gallery';
+let ownerToken=sessionStorage.getItem('gallery_owner_session')||'';
+let currentPhotos=[];
+let currentAlbums=[];
+let currentFilter='ALL';
+let pendingFiles=[];
+const $=id=>document.getElementById(id);
+const workerUrl=()=>localStorage.getItem(API_KEY)||'';
+function setStatus(message){statusEl.textContent=message;}
+function openModal(id){$(id).classList.add('open');}
+function closeModal(id){$(id).classList.remove('open');}
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.modal-backdrop').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function requireWorker(){if(!workerUrl()){openModal('settingsModal');setStatus('Masukkan URL Cloudflare Worker terlebih dahulu.');return false;}return true;}
+async function api(action,data={}){
+ if(!requireWorker())throw new Error('URL Worker belum diatur.');
+ const response=await fetch(workerUrl().replace(/\/$/, '')+'/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})});
+ const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Permintaan API gagal.');return result.data;
 }
+async function fetchPhoto(photoId,sessionToken=''){
+ const response=await fetch(workerUrl().replace(/\/$/, '')+'/photo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({photoId,sessionToken})});
+ if(!response.ok){let msg='Foto tidak dapat dimuat.';try{const x=await response.json();msg=x.error||msg}catch(_){}throw new Error(msg);}
+ return URL.createObjectURL(await response.blob());
+}
+function safeText(v){return String(v??'');}
+function makeCard(photo,url){
+ const card=document.createElement('article');card.className='photo-card';card.dataset.title=photo.title||'Foto';card.dataset.photoId=photo.photoId||'';card.dataset.visibility=photo.visibility||'PUBLIC';
+ const thumb=document.createElement('div');thumb.className='photo-thumb';const img=document.createElement('img');img.src=url;img.alt=photo.title||'Foto galeri';const tag=document.createElement('span');tag.className='tag';tag.textContent=photo.visibility==='PRIVATE'?'🔒':'▢';thumb.append(img,tag);
+ const meta=document.createElement('div');meta.className='photo-meta';const title=document.createElement('div');title.className='photo-title';title.textContent=photo.title||'Tanpa judul';const line=document.createElement('div');line.className='meta-line';const dots=document.createElement('div');dots.className='dots';dots.innerHTML='<i></i><i></i><i></i><i></i>';meta.append(title,line,dots);card.append(thumb,meta);return card;
+}
+function selectCard(card){if(!card)return;selectedCard=card;grid.querySelectorAll('.photo-card').forEach(c=>c.classList.toggle('selected',c===card));const img=card.querySelector('img');if(!img)return;preview.src=img.src;preview.alt=img.alt;preview.hidden=false;document.querySelector('.preview-tag').textContent='✦ '+(card.dataset.title||'Selected photo');document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('active',m.dataset.src===img.src));$('favoriteBtn').textContent=isFavorite(card.dataset.photoId)?'♥　Favorited':'✦　Add to favorites';}
 grid.addEventListener('click',e=>{const card=e.target.closest('.photo-card');if(card)selectCard(card)});
-function addFiles(files){
- [...files].filter(f=>f.type.startsWith('image/')).forEach(file=>{
-  const url=URL.createObjectURL(file);uploadedUrls.push(url);
-  const card=document.createElement('article');card.className='photo-card';card.dataset.title=file.name.replace(/\.[^.]+$/,'');
-  card.innerHTML=`<div class="photo-thumb"><img alt=""><span class="tag">✧</span></div><div class="photo-meta"><div class="photo-title"></div><div class="meta-line"></div><div class="dots"><i></i><i></i><i></i><i></i></div></div>`;
-  card.querySelector('img').src=url;card.querySelector('.photo-title').textContent=card.dataset.title;
-  grid.prepend(card);selectCard(card);
+function isFavorite(id){return id&&JSON.parse(localStorage.getItem('gallery_favorites')||'[]').includes(id)}
+function toggleFavorite(card){if(!card)return;const id=card.dataset.photoId;if(!id){setStatus('Foto contoh belum memiliki ID database.');return;}let ids=JSON.parse(localStorage.getItem('gallery_favorites')||'[]');ids=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];localStorage.setItem('gallery_favorites',JSON.stringify(ids));$('favoriteBtn').textContent=ids.includes(id)?'♥　Favorited':'✦　Add to favorites';setStatus(ids.includes(id)?'Foto ditambahkan ke favorit di browser ini.':'Foto dihapus dari favorit.');if(currentView==='favorites')renderCurrentPhotos();}
+function renderThumbs(){const strip=$('thumbStrip');strip.innerHTML='';grid.querySelectorAll('.photo-card img').forEach((img,i)=>{const b=document.createElement('button');b.className='mini'+(i===0?' active':'');b.dataset.src=img.src;const im=document.createElement('img');im.alt='Thumbnail';im.src=img.src;b.append(im);b.onclick=()=>selectCard(img.closest('.photo-card'));strip.append(b)});}
+function setHeading(title,subtitle){document.querySelector('.panel-head h1').textContent=title;document.querySelector('.panel-head .sub').textContent=subtitle;}
+function empty(message,detail=''){grid.innerHTML='';const box=document.createElement('div');box.className='view-empty';const b=document.createElement('b');b.textContent=message;box.append(b,document.createTextNode(detail));grid.append(box);preview.hidden=true;document.querySelector('.preview-tag').textContent='✦ Preview';$('thumbStrip').innerHTML='';}
+function updateActive(view){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('nav-active',b.dataset.view===view));}
+function addToolbar(search=true){const old=document.querySelector('.view-toolbar');if(old)old.remove();const bar=document.createElement('div');bar.className='view-toolbar';if(search){const input=document.createElement('input');input.className='view-search';input.placeholder='Cari foto berdasarkan judul…';input.id='gallerySearch';input.addEventListener('input',()=>filterCards(input.value));bar.append(input);}const reload=document.createElement('button');reload.className='view-action';reload.textContent='↻ Muat ulang';reload.onclick=()=>loadFromCloud();bar.append(reload);document.querySelector('.panel-head').after(bar);}
+function filterCards(term){const q=term.toLowerCase();grid.querySelectorAll('.photo-card').forEach(c=>c.style.display=(c.dataset.title||'').toLowerCase().includes(q)?'':'none');}
+function renderCurrentPhotos(){grid.innerHTML='';let photos=currentPhotos.slice();if(currentView==='favorites')photos=photos.filter(p=>isFavorite(p.photoId));if(currentView==='private')photos=photos.filter(p=>p.visibility==='PRIVATE');if(currentView==='public'||currentView==='gallery')photos=photos.filter(p=>p.visibility==='PUBLIC');if(!photos.length){empty(currentView==='favorites'?'Belum ada foto favorit':'Belum ada foto tersimpan','Upload foto atau hubungkan database untuk mulai mengisi galeri.');return;}
+ photos.forEach(p=>{if(p._url)grid.append(makeCard(p,p._url));});const first=grid.querySelector('.photo-card');if(first)selectCard(first);renderThumbs();}
+async function loadFromCloud(){if(!workerUrl()){setStatus('Mode pratinjau: navigasi dan favorit lokal aktif. Hubungkan Worker untuk data Google Drive.');renderCurrentPhotos();return;}try{setStatus('Menghubungkan ke galeri…');const visibility=(currentView==='private'||currentView==='profile')?'ALL':'PUBLIC';const photos=await api('listPhotos',{visibility,sessionToken:ownerToken});currentPhotos=[];for(const p of photos){try{p._url=await fetchPhoto(p.photoId,ownerToken);currentPhotos.push(p);}catch(err){console.warn(err);}}renderCurrentPhotos();setStatus(`${currentPhotos.length} foto berhasil dimuat dari Google Drive.`);}catch(err){setStatus('Koneksi gagal: '+err.message);}}
+async function showView(view){currentView=view;updateActive(view);const toolbar=document.querySelector('.view-toolbar');if(toolbar)toolbar.remove();const cp=document.querySelector('.control-panel');const pp=document.querySelector('.preview-panel');cp.style.display='';pp.style.display='';$('favoriteBtn').onclick=()=>toggleFavorite(selectedCard);
+ switch(view){
+ case 'home':case 'gallery':case 'public':setHeading(view==='home'?'My Gallery':'Public Gallery','A little collection of beautiful moments');addToolbar();renderCurrentPhotos();loadFromCloud();break;
+ case 'discover':setHeading('Discover','Temukan foto berdasarkan judul dan koleksi');addToolbar();renderCurrentPhotos();loadFromCloud();break;
+ case 'favorites':setHeading('My Favorites','Foto yang kamu tandai sebagai favorit');addToolbar();renderCurrentPhotos();break;
+ case 'private':if(!ownerToken){openModal('loginModal');setStatus('Login pemilik diperlukan untuk membuka foto Private.');return;}setHeading('Private Gallery','Koleksi khusus pemilik');addToolbar();loadFromCloud();break;
+ case 'albums':setHeading('My Albums','Kelola koleksi berdasarkan album');grid.innerHTML='';cp.style.display='none';pp.style.display='none';addToolbar(false);if(!workerUrl()){currentAlbums=JSON.parse(localStorage.getItem('gallery_local_albums')||'[]');renderAlbumCards(currentAlbums,true);}else{try{if(!ownerToken)throw new Error('Login pemilik diperlukan untuk mengelola album.');currentAlbums=await api('listAlbums',{visibility:'ALL',sessionToken:ownerToken});renderAlbumCards(currentAlbums,false);}catch(e){empty('Album belum dapat dimuat',e.message);}}const btn=document.createElement('button');btn.className='view-action';btn.textContent='＋ Buat album';btn.onclick=createAlbum;document.querySelector('.view-toolbar').append(btn);break;
+ case 'effects':setHeading('Photo Studio','Atur tampilan foto yang sedang dipilih');cp.style.display='';pp.style.display='';grid.innerHTML='';empty('Pilih foto dari Galeri','Kembali ke Galeri untuk memilih foto sebelum mengatur efek.');setStatus('Gunakan slider brightness, saturation, dan contrast pada panel tengah.');break;
+ case 'profile':setHeading('Owner Profile','Pengaturan akun dan sesi pemilik');cp.style.display='none';pp.style.display='none';grid.innerHTML='';const box=document.createElement('div');box.className='view-empty';box.innerHTML='<b>Profil pemilik</b>';const info=document.createElement('p');info.textContent=ownerToken?'Status: sudah login pada sesi ini.':'Status: belum login.';box.append(info);const login=document.createElement('button');login.className='view-action';login.textContent=ownerToken?'Keluar':'Login pemilik';login.onclick=()=>ownerToken?logout():openModal('loginModal');box.append(login);grid.append(box);break;
+ case 'about':setHeading('About Gallery','Kenangan pribadi, tersimpan dengan rapi');cp.style.display='none';pp.style.display='none';empty('My Personal Gallery','Galeri foto dengan koleksi Public dan Private. Foto Private hanya tersedia setelah pemilik login.');break;
+ case 'help':setHeading('Bantuan','Panduan singkat penggunaan galeri');cp.style.display='none';pp.style.display='none';empty('Cara menggunakan','Hubungkan Worker melalui ikon ⚙. Login sebagai pemilik untuk mengunggah foto dan membuka koleksi Private.');break;
+ }
+}
+function renderAlbumCards(albums,isLocal){grid.innerHTML='';if(!albums.length){empty('Belum ada album','Klik Buat album untuk membuat koleksi pertama.');return;}albums.forEach((a,i)=>{const el=document.createElement('div');el.className='photo-card';el.style.padding='18px';const symbol=document.createElement('div');symbol.style.fontSize='25px';symbol.textContent='▣';const t=document.createElement('b');t.textContent=a.name;const d=document.createElement('p');d.style.fontSize='10px';d.textContent=a.description||(isLocal?'Album tersimpan di browser ini':'Album '+a.visibility);el.append(symbol,t,d);if(isLocal){const del=document.createElement('button');del.className='view-action';del.textContent='Hapus';del.onclick=()=>{const arr=JSON.parse(localStorage.getItem('gallery_local_albums')||'[]');arr.splice(i,1);localStorage.setItem('gallery_local_albums',JSON.stringify(arr));renderAlbumCards(arr,true);};el.append(del);}grid.append(el);});}
+async function createAlbum(){const name=prompt('Nama album:');if(!name)return;const description=prompt('Deskripsi album (opsional):')||'';if(!workerUrl()){const arr=JSON.parse(localStorage.getItem('gallery_local_albums')||'[]');arr.push({name,description,visibility:'LOCAL'});localStorage.setItem('gallery_local_albums',JSON.stringify(arr));setStatus('Album disimpan di browser ini saja. Hubungkan Worker untuk menyimpan ke database.');renderAlbumCards(arr,true);return;}if(!ownerToken){openModal('loginModal');return;}try{await api('createAlbum',{sessionToken:ownerToken,name,description,visibility:'PRIVATE'});setStatus('Album berhasil dibuat di database.');showView('albums');}catch(e){setStatus('Gagal membuat album: '+e.message);}}
+async function logout(){try{await api('ownerLogout',{sessionToken:ownerToken});}catch(_){}ownerToken='';sessionStorage.removeItem('gallery_owner_session');setStatus('Sesi pemilik sudah ditutup.');showView('gallery');}
+$('loginSubmit').onclick=async()=>{try{const data=await api('ownerLogin',{email:$('loginEmail').value,password:$('loginPassword').value});ownerToken=data.sessionToken;sessionStorage.setItem('gallery_owner_session',ownerToken);closeModal('loginModal');$('loginPassword').value='';setStatus('Login pemilik berhasil.');showView('private');}catch(e){setStatus('Login gagal: '+e.message);alert('Login gagal: '+e.message);}};
+$('settingsBtn').onclick=()=>{$('workerUrlInput').value=workerUrl();openModal('settingsModal')};
+$('saveWorkerUrl').onclick=async()=>{const url=$('workerUrlInput').value.trim().replace(/\/$/,'');if(!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(url)&&!/^https:\/\//i.test(url)){alert('Masukkan URL HTTPS Cloudflare Worker yang valid.');return;}localStorage.setItem(API_KEY,url);try{const r=await fetch(url+'/health');const j=await r.json();if(!j.ok)throw new Error(j.error||'Health check gagal');closeModal('settingsModal');setStatus('Worker terhubung. Backend siap digunakan.');showView('gallery');}catch(e){setStatus('Worker belum dapat dihubungi: '+e.message);alert('Tes koneksi gagal: '+e.message+'\nPastikan Worker sudah deploy dan CORS mengizinkan https://agusmhn.github.io');}};
+$('profileBtn').onclick=()=>ownerToken?showView('profile'):openModal('loginModal');
+$('favoriteBtn').onclick=()=>toggleFavorite(selectedCard);
+$('downloadBtn').onclick=()=>{if(!preview.src)return;const a=document.createElement('a');a.href=preview.src;a.download='gallery-photo';a.click()};
+$('shareBtn').onclick=async()=>{if(!preview.src)return;try{await navigator.clipboard.writeText(preview.src);setStatus('Alamat foto disalin.')}catch(e){setStatus('Browser tidak mengizinkan penyalinan otomatis.')}};
+$('sortBtn').onclick=()=>{currentPhotos.reverse();renderCurrentPhotos();setStatus('Urutan foto dibalik.');};
+const fileInput=$('fileInput');$('chooseBtn').onclick=()=>{if(!ownerToken){openModal('loginModal');setStatus('Login pemilik diperlukan untuk upload.');return;}fileInput.click()};
+function openUpload(files){pendingFiles=[...files].filter(f=>f.type.startsWith('image/'));if(!pendingFiles.length)return;if(!ownerToken){openModal('loginModal');setStatus('Login pemilik diperlukan untuk upload.');return;}if(pendingFiles.length>1){setStatus('Tahap ini mengunggah satu foto per proses. Pilih satu foto dahulu.');pendingFiles=[pendingFiles[0]];}const f=pendingFiles[0];$('uploadTitle').value=f.name.replace(/\.[^.]+$/,'');$('uploadDescription').value='';openModal('uploadModal');}
+fileInput.onchange=e=>openUpload(e.target.files);
+const drop=$('dropzone');['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>openUpload(e.dataTransfer.files));
+$('uploadSubmit').onclick=async()=>{const f=pendingFiles[0];if(!f)return;if(f.size>5*1024*1024){alert('Ukuran foto maksimal 5 MB.');return;}try{$('uploadSubmit').disabled=true;$('uploadSubmit').textContent='Mengunggah…';const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(f)});await api('uploadPhoto',{sessionToken:ownerToken,title:$('uploadTitle').value.trim(),description:$('uploadDescription').value,mimeType:f.type,visibility:$('uploadVisibility').value,base64});closeModal('uploadModal');setStatus('Foto berhasil disimpan ke Google Drive.');pendingFiles=[];showView('gallery');loadFromCloud();}catch(e){alert('Upload gagal: '+e.message);setStatus('Upload gagal: '+e.message);}finally{$('uploadSubmit').disabled=false;$('uploadSubmit').textContent='Upload ke Drive';}};
+['brightness','saturation','contrast'].forEach(id=>$(id).addEventListener('input',()=>{preview.style.filter=`brightness(${$('brightness').value}%) saturate(${$('saturation').value}%) contrast(${$('contrast').value}%)`;}));
+document.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));s.classList.add('active');document.documentElement.style.setProperty('--coral',getComputedStyle(s).backgroundColor);});
+$('themeBtn').onclick=()=>{const dark=document.body.dataset.theme!=='dark';document.body.dataset.theme=dark?'dark':'light';if(dark){document.documentElement.style.setProperty('--bg','#272532');document.documentElement.style.setProperty('--surface','#34313e');document.documentElement.style.setProperty('--ink','#f5eee9');document.querySelector('.app').style.background='#34313e';document.querySelectorAll('.panel').forEach(p=>p.style.color='#f5eee9');setStatus('Tema gelap aktif.');}else{document.documentElement.style.setProperty('--bg','#fff9f3');document.documentElement.style.setProperty('--ink','#514c4a');document.querySelector('.app').style.background='rgba(255,255,255,.78)';document.querySelectorAll('.panel').forEach(p=>p.style.color='');setStatus('Tema terang aktif.');}};
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+// Keep initial illustrative images as a visual fallback only until the Worker is configured.
+function seedPreviewPhotos(){
+ currentPhotos=[...grid.querySelectorAll('.photo-card')].map((card,i)=>{
+  const img=card.querySelector('img');
+  const id=card.dataset.photoId||('preview-'+i);
+  card.dataset.photoId=id; card.dataset.visibility='PUBLIC';
+  return {photoId:id,title:card.dataset.title||('Foto '+(i+1)),visibility:'PUBLIC',_url:img?img.src:''};
  });
- if(files.length)statusEl.textContent=`${files.length} foto dimuat untuk pratinjau lokal. Penyimpanan cloud dihubungkan pada tahap backend.`;
 }
-const fileInput=document.getElementById('fileInput');
-document.getElementById('chooseBtn').onclick=()=>fileInput.click();
-fileInput.onchange=e=>addFiles(e.target.files);
-const drop=document.getElementById('dropzone');
-['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag')}));
-['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag')}));
-drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));
-['brightness','saturation','contrast'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{
- preview.style.filter=`brightness(${brightness.value}%) saturate(${saturation.value}%) contrast(${contrast.value}%)`;
-}));
-document.querySelectorAll('.swatch').forEach(s=>s.onclick=()=>{
- document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));s.classList.add('active');
- document.documentElement.style.setProperty('--coral',getComputedStyle(s).backgroundColor);
-});
-document.getElementById('themeBtn').onclick=()=>{
- const dark=document.body.dataset.theme!=='dark';document.body.dataset.theme=dark?'dark':'light';
- if(dark){document.documentElement.style.setProperty('--bg','#272532');document.documentElement.style.setProperty('--surface','#34313e');document.documentElement.style.setProperty('--ink','#f5eee9');document.querySelector('.app').style.background='#34313e';document.querySelectorAll('.panel').forEach(p=>p.style.color='#f5eee9');statusEl.textContent='Tema gelap aktif';}
- else{document.documentElement.style.setProperty('--bg','#fff9f3');document.documentElement.style.setProperty('--ink','#514c4a');document.querySelector('.app').style.background='rgba(255,255,255,.78)';document.querySelectorAll('.panel').forEach(p=>p.style.color='');statusEl.textContent='Tema terang aktif';}
-};
-document.getElementById('favoriteBtn').onclick=()=>{if(selectedCard){selectedCard.dataset.favorite='true';document.getElementById('favoriteBtn').textContent='♥　Added to favorites';statusEl.textContent='Ditandai favorit pada sesi ini.'}};
-document.getElementById('downloadBtn').onclick=()=>{if(!preview.src)return;const a=document.createElement('a');a.href=preview.src;a.download='gallery-photo';a.click()};
-document.getElementById('shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(preview.src);statusEl.textContent='Alamat preview disalin.'}catch{statusEl.textContent='Fitur berbagi akan dihubungkan setelah backend siap.'}};
-document.getElementById('sortBtn').onclick=()=>{statusEl.textContent='Pengurutan album akan diaktifkan setelah database terhubung.'};
-function renderThumbs(){
- const strip=document.getElementById('thumbStrip');strip.innerHTML='';
- grid.querySelectorAll('.photo-card img').forEach((img,i)=>{const b=document.createElement('button');b.className='mini'+(i===0?' active':'');b.dataset.src=img.src;b.innerHTML='<img alt="Thumbnail">';b.querySelector('img').src=img.src;b.onclick=()=>selectCard(img.closest('.photo-card'));strip.appendChild(b)});
-}
-renderThumbs();new MutationObserver(renderThumbs).observe(grid,{childList:true});
-selectCard(selectedCard);
+function renderInitialThumbnails(){const strip=$('thumbStrip');strip.innerHTML='';grid.querySelectorAll('.photo-card img').forEach((img,i)=>{const b=document.createElement('button');b.className='mini'+(i===0?' active':'');b.dataset.src=img.src;const im=document.createElement('img');im.src=img.src;im.alt='Preview';b.append(im);b.onclick=()=>selectCard(img.closest('.photo-card'));strip.append(b)});}
+seedPreviewPhotos();renderInitialThumbnails();selectCard(selectedCard);setStatus('Mode pratinjau aktif: navigasi, pencarian, favorit, dan album lokal dapat dicoba. Hubungkan Worker untuk sinkronisasi Google Drive.');
 </script>
 </body>
 </html>
